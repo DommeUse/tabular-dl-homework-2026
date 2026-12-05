@@ -6,7 +6,18 @@ from tabpackage.nn import BufferPack, NumericalFeatureEmbeddingsPack, ParameterP
 
 def piecewise_linear_encoding(x, w, b, single_bin_mask):
     """[..., B, F] -> [..., B, F, T]. Keep extrapolating tails (both for a single bin)."""
-    raise NotImplementedError("TODO: piecewise_linear_encoding")
+    embeds = x.unsqueeze(-1) * w + b
+
+    if embeds.shape[-1] == 1:
+        return embeds
+    embeds[..., 0] = embeds[..., 0].clamp_max(1)
+    embeds[..., -1] = embeds[..., -1].clamp_min(0)
+    embeds[..., 1:-1] = torch.clamp(embeds[..., 1:-1], 0, 1)
+
+    embeds[..., single_bin_mask, :] = 0
+    embeds[..., single_bin_mask, -1] = x[..., single_bin_mask]
+
+    return embeds
 
 
 def encoding_coefficients(bin_edges, max_bins):
@@ -16,7 +27,23 @@ def encoding_coefficients(bin_edges, max_bins):
     single-bin mask of shape (n_features,). Store the last interval at -1.
     """
 
-    raise NotImplementedError("TODO: encoding_coefficients")
+    F = len(bin_edges)
+    w = [1.0 / (bin_edges[i][1:] - bin_edges[i][:-1]) for i in range(F)]
+    b = [-bin_edges[i][:-1] * w[i] for i in range(F)]
+
+    single_bin_mask = torch.tensor([len(bin_edges[i]) == 2 for i in range(F)], dtype = torch.bool)
+    w = torch.stack([
+        torch.concat((weights[:-1], torch.zeros(max_bins - len(weights)), weights[-1:]))
+        if len(weights) > 1 else torch.zeros(max_bins)
+        for weights in w
+    ])
+    b = torch.stack([
+        torch.concat((bias[:-1], torch.zeros(max_bins - len(bias)), bias[-1:]))
+        if len(bias) > 1 else torch.zeros(max_bins)
+        for bias in b
+    ])
+
+    return w, b, single_bin_mask
 
 
 class PiecewiseLinearEmbeddingsPack(NumericalFeatureEmbeddingsPack):
