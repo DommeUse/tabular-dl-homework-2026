@@ -21,6 +21,11 @@ def main(exp: Path | None = None, *, colab: bool = False, force: bool = False):
         for dataset in DATASETS
         for model in MODELS
     ]
+    if exp is not None:
+        exp = exp.resolve().relative_to(Path.cwd())
+        if exp not in paths:
+            raise ValueError(f"Unknown homework experiment: {exp}")
+        paths = [exp]
 
     if colab:
         pending = [path for path in paths if force or not experiment.is_completed(path)]
