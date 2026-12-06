@@ -15,7 +15,7 @@ def piecewise_linear_encoding(x, w, b, single_bin_mask):
     right = embeds[..., -1]
     right = torch.where(single_bin_mask.unsqueeze(-2), right, right.clamp_min(0))
 
-    return torch.concat((left, middle, right.unsqueeze(-1)), dim = -1)
+    return torch.concat((left.unsqueeze(-1), middle, right.unsqueeze(-1)), dim = -1)
 
 
 def encoding_coefficients(bin_edges, max_bins):
