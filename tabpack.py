@@ -72,7 +72,23 @@ class PiecewiseLinearEmbeddingsPack(NumericalFeatureEmbeddingsPack):
         # Initialize linear_weight, linear_bias, encoding_weight (ParameterPack)
         # and output_mask (BufferPack). Shapes and initialization: README, part 2.
 
-        raise NotImplementedError("TODO: initialize PiecewiseLinearEmbeddingsPack")
+        self.models_coefficients = [encoding_coefficients(bin_edges[k], max_bins) for k in range(pack_size)]
+        self.w_coefs = BufferPack(torch.stack([self.models_coefficients[k][0] for k in range(pack_size)]))
+        self.b_coefs = BufferPack(torch.stack([self.models_coefficients[k][1] for k in range(pack_size)]))
+        self.single_bin_masks = BufferPack(torch.stack([self.models_coefficients[k][2] for k in range(pack_size)]))
+
+        self.linear_weight = ParameterPack(torch.zeros(pack_size, n_features, max_d_embedding))
+        self.linear_bias = ParameterPack(torch.zeros(pack_size, n_features, max_d_embedding))
+
+        for k in range(pack_size):
+            self.linear_weight[k, ...].uniform_(-1 / torch.sqrt(d_embedding[k]), 1 / torch.sqrt(d_embedding[k]))
+            self.linear_bias[k, ...].uniform_(-1 / torch.sqrt(d_embedding[k]), 1 / torch.sqrt(d_embedding[k]))
+
+        self.encoding_weight = ParameterPack(torch.zeros(pack_size, n_features, max_bins, max_d_embedding))
+
+        self.output_mask = torch.tensor(d_embedding).unsqueeze(-1) > torch.arange(max_d_embedding).unsqueeze(0)
+
+
 
     @property
     def pack_size(self):
