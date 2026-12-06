@@ -21,7 +21,7 @@ class Cells(nn.Module):
         self.nan_lin = nn.Linear(3, d, bias=False)
 
     def forward(self, x, n, cat, mean=None):
-        groups = groups(x.shape[-1])
+        ids = groups(x.shape[-1])
         nan_mask = torch.isnan(x)
 
         if mean is None:
@@ -30,9 +30,9 @@ class Cells(nn.Module):
             mean = train.sum(dim = 0) / count.clamp_min(1)
 
         x = torch.where(nan_mask, mean, x)
-        x = x[..., groups]
-        cat = cat[groups].unsqeeze(0)
-        nan_mask = nan_mask[..., groups]
+        x = x[..., ids]
+        cat = cat[ids].unsqeeze(0)
+        nan_mask = nan_mask[..., ids]
 
         phi = torch.where(
             cat, 
