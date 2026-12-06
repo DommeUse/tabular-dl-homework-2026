@@ -8,7 +8,7 @@ from torch import nn
 
 
 def groups(columns, device=None):
-    column = torch.arange(columns).unsquueze(-1)
+    column = torch.arange(columns).unsqueeze(-1)
     return torch.hstack((column, torch.roll(column, -1, dims = 0), torch.roll(column, -3, dims = 0)))
 
 
@@ -31,7 +31,7 @@ class Cells(nn.Module):
 
         x = torch.where(nan_mask, mean, x)
         x = x[..., ids]
-        cat = cat[ids].unsqeeze(0)
+        cat = cat[ids].unsqueeze(0)
         nan_mask = nan_mask[..., ids]
 
         phi = torch.where(
