@@ -192,7 +192,7 @@ class KumoMedium(nn.Module):
         embeds[:n] += y_emb.unsqueeze(1)
 
         depth = len(self.row_embedding.col_blocks)
-        readout_token = self.row_embedding.readout_token.unsqueeze(0).repeat(x.shape[0], -1, -1)
+        readout_token = self.row_embedding.readout_token.unsqueeze(0).repeat(x.shape[0], 1, 1)
 
         for i in range(depth):
             embeds = self.row_embedding.col_blocks[i](embeds, n)
