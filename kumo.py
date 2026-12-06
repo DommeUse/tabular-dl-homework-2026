@@ -185,9 +185,9 @@ class KumoMedium(nn.Module):
         n = len(y)
         embeds = self.row_embedding.cell_embedding(x, n, categorical)
         if hasattr(self.row_embedding, "y_emb"):
-            y_emb += self.row_embedding.y_emb(y)
+            y_emb = self.row_embedding.y_emb(y)
         else:
-            y_emb += self.row_embedding.y_lin(y.unsqueeze(-1))
+            y_emb = self.row_embedding.y_lin(y.unsqueeze(-1))
 
         embeds[:n] += y_emb.unsqueeze(1)
 
