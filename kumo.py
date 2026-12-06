@@ -236,7 +236,7 @@ class KumoMedium(nn.Module):
         query = self.icl_block.norm(query)
         query = self.icl_block.head(query)
 
-        return query
+        return query.squeeze(0)
 
 
     def forward(self, x, y, categorical):
