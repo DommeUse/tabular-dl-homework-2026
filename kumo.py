@@ -8,7 +8,8 @@ from torch import nn
 
 
 def groups(columns, device=None):
-    raise NotImplementedError("TODO: groups")
+    column = torch.arange(columns).unsquueze(-1)
+    return torch.hstack((column, torch.roll(column, -1, dims = 0), torch.roll(column, -3, dims = 0)))
 
 
 class Cells(nn.Module):
@@ -20,8 +21,35 @@ class Cells(nn.Module):
         self.nan_lin = nn.Linear(3, d, bias=False)
 
     def forward(self, x, n, cat, mean=None):
-        raise NotImplementedError("TODO: forward")
+        groups = groups(x.shape[-1])
+        nan_mask = torch.isnan(x)
 
+        if mean is None:
+            train = torch.where(nan_mask[:n], 0., x[:n])
+            count = (~nan_mask[:n]).sum(dim = 0)
+            mean = train.sum(dim = 0) / count.clamp_min(1)
+
+        x = torch.where(nan_mask, mean, x)
+        x = x[..., groups]
+        cat = cat[groups].unsqeeze(0)
+        nan_mask = nan_mask[..., groups]
+
+        phi = torch.where(
+            cat, 
+            x.unsqueeze(-1) * self.cat_freq.unsqueeze(0).unsqueeze(0),
+            x.unsqueeze(-1) * self.num_freq.unsqueeze(0).unsqueeze(0),
+        )
+
+        h = torch.cat([torch.sin(phi), torch.cos(phi)], dim = -1)
+        h = torch.where(
+            torch.cat([cat, cat], dim = -1),
+            self.cat_lin(h),
+            self.num_lin(h)
+        )
+
+        h_nan = self.nan_lin(nan_mask.to(dtype = h.dtype))
+
+        return h.sum(dim = -2) + h_nan
 
 class Rotary(nn.Module):
     def __init__(self, width):
