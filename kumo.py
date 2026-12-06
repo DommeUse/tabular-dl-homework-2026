@@ -124,8 +124,8 @@ class Block(nn.Module):
             q = q * tau
 
         if kv_heads is not None:
-            k = k[:, :kv_heads].repeat(1, self.h // kv_heads, 1, 1)
-            v = v[:, :kv_heads].repeat(1, self.h // kv_heads, 1, 1)
+            k = k[:, :kv_heads].repeat_interleave(self.h // kv_heads, dim = 1)
+            v = v[:, :kv_heads].repeat_interleave(self.h // kv_heads, dim = 1)
 
         H = torch.nn.functional.scaled_dot_product_attention(q, k, v)
         H = H.transpose(1, 2).flatten(-2)
