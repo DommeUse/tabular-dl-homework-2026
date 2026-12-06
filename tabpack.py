@@ -78,19 +78,19 @@ class PiecewiseLinearEmbeddingsPack(NumericalFeatureEmbeddingsPack):
         self.b_coefs = BufferPack(torch.stack([self.models_coefficients[k][1] for k in range(pack_size)]))
         self.single_bin_masks = BufferPack(torch.stack([self.models_coefficients[k][2] for k in range(pack_size)]))
 
-        linear_weight = ParameterPack(torch.zeros(pack_size, n_features, max_d_embedding))
-        linear_bias = ParameterPack(torch.zeros(pack_size, n_features, max_d_embedding))
+        linear_weight = torch.zeros(pack_size, n_features, max_d_embedding)
+        linear_bias = torch.zeros(pack_size, n_features, max_d_embedding)
 
         for k in range(pack_size):
             linear_weight[k, ...].uniform_(-1 / math.sqrt(d_embedding[k]), 1 / math.sqrt(d_embedding[k]))
             linear_bias[k, ...].uniform_(-1 / math.sqrt(d_embedding[k]), 1 / math.sqrt(d_embedding[k]))
 
-        self.linear_weight = linear_weight.clone()
-        self.linear_bias = linear_bias.clone()
+        self.linear_weight = ParameterPack(linear_weight)
+        self.linear_bias = ParameterPack(linear_bias)
 
         self.encoding_weight = ParameterPack(torch.zeros(pack_size, n_features, max_bins, max_d_embedding))
 
-        self.output_mask = torch.tensor(d_embedding).unsqueeze(-1) > torch.arange(max_d_embedding).unsqueeze(0)
+        self.output_mask = BufferPack(torch.tensor(d_embedding).unsqueeze(-1) > torch.arange(max_d_embedding).unsqueeze(0))
 
 
 
