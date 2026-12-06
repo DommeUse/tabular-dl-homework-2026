@@ -119,7 +119,7 @@ class Block(nn.Module):
             s = self.attn.sdpa.query_scaling
             tau = s.head_scale.unsqueeze(0).unsqueeze(2).unsqueeze(3) * math.log(k.shape[-2])
             if hasattr(self.attn.sdpa.query_scaling, "gate"):
-                q = q * tau * self.attn.sdpa.query_scaling.gate(q)
+                tau = tau * (1 + torch.tanh(s.gate(q)))
 
             q = q * tau
 
