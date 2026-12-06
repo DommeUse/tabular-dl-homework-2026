@@ -74,9 +74,9 @@ class PiecewiseLinearEmbeddingsPack(NumericalFeatureEmbeddingsPack):
         # and output_mask (BufferPack). Shapes and initialization: README, part 2.
 
         self.models_coefficients = [encoding_coefficients(bin_edges[k], max_bins) for k in range(pack_size)]
-        self.w_coefs = BufferPack(torch.stack([self.models_coefficients[k][0] for k in range(pack_size)]))
-        self.b_coefs = BufferPack(torch.stack([self.models_coefficients[k][1] for k in range(pack_size)]))
-        self.single_bin_masks = BufferPack(torch.stack([self.models_coefficients[k][2] for k in range(pack_size)]))
+        self.w = BufferPack(torch.stack([self.models_coefficients[k][0] for k in range(pack_size)]))
+        self.b = BufferPack(torch.stack([self.models_coefficients[k][1] for k in range(pack_size)]))
+        self.single_bin_mask = BufferPack(torch.stack([self.models_coefficients[k][2] for k in range(pack_size)]))
 
         linear_weight = torch.zeros(pack_size, n_features, max_d_embedding)
         linear_bias = torch.zeros(pack_size, n_features, max_d_embedding)
