@@ -123,6 +123,10 @@ class Block(nn.Module):
 
             q = q * tau
 
+        if kv_heads is not None:
+            k = k[:, :kv_heads].repeat(1, self.h // kv_heads, 1, 1)
+            v = v[:, :kv_heads].repeat(1, self.h // kv_heads, 1, 1)
+
         H = torch.nn.functional.scaled_dot_product_attention(q, k, v)
         H = H.transpose(1, 2).flatten(-2)
 
@@ -212,7 +216,28 @@ class KumoMedium(nn.Module):
         return result
 
     def icl(self, rows, y):
-        raise NotImplementedError("TODO: icl")
+        n = len(y)
+        if hasattr(self.icl_block, "y_emb"):
+            y_emb = self.icl_block.y_emb(y)
+        else:
+            y_emb = self.icl_block.y_lin(y.unsqueeze(-1))
+
+        rows[:n] += y_emb
+
+        context = rows[:n].unsqueeze(0)
+        query = rows[n:].unsqueeze(0)
+
+        depth = len(self.icl_block.layers)
+
+        for i in range(depth):
+            query = self.icl_block.layers[i](query, context, kv_heads = 2)
+            context = self.icl_block.layers[i](context, context, kv_heads = 8)
+
+        query = self.icl_block.norm(query)
+        query = self.icl_block.head(query)
+
+        return query
+
 
     def forward(self, x, y, categorical):
         return self.icl(self.encoder(x, y, categorical), y)
