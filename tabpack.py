@@ -109,5 +109,5 @@ class PiecewiseLinearEmbeddingsPack(NumericalFeatureEmbeddingsPack):
 
         linear_part = x.unsqueeze(-1) * self.linear_weight[pack_idx].unsqueeze(1) + self.linear_bias[pack_idx].unsqueeze(1)
         encoding_part = piecewise_linear_encoding(x, self.w[pack_idx], self.b[pack_idx], self.single_bin_mask[pack_idx])
-        encoding_part = (encoding_part.unsqueeze(-2) @ self.encoding_weight[pack_idx].unsqueeze(1)).squeeze(-2)
+        encoding_part = (encoding_part.transpose(1, 2) @ self.encoding_weight[pack_idx]).transpose(1, 2)
         return (linear_part + encoding_part) * self.output_mask[pack_idx].unsqueeze(1).unsqueeze(2)
