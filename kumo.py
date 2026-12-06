@@ -104,10 +104,11 @@ class Block(nn.Module):
     def forward(self, x, memory, kv_heads=None):
         x_norm = self.query_norm(x)
         memory_norm = self.key_value_norm(memory)
-
+        print(x.shape)
+        print(memory.shape)
         q = torch.chunk(self.attn.qkv_lin(x_norm), 3, dim = -1)[0]
         _, k, v = torch.chunk(self.attn.qkv_lin(memory_norm), 3, dim = -1)
-
+        print(q.shape, k.shape, v.shape)
         q = q.reshape(q.shape[0], q.shape[1], self.h, -1).transpose(1, 2)
         k = k.reshape(k.shape[0], k.shape[1], self.h, -1).transpose(1, 2)
         v = v.reshape(v.shape[0], v.shape[1], self.h, -1).transpose(1, 2)
