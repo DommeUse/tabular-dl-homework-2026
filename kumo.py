@@ -31,7 +31,7 @@ class Cells(nn.Module):
 
         x = torch.where(nan_mask, mean, x)
         x = x[..., ids]
-        cat = cat[ids].unsqueeze(0)
+        cat = cat[ids].unsqueeze(0).unsqueeze(-1)
         nan_mask = nan_mask[..., ids]
 
         phi = torch.where(
@@ -42,7 +42,7 @@ class Cells(nn.Module):
 
         h = torch.cat([torch.sin(phi), torch.cos(phi)], dim = -1)
         h = torch.where(
-            torch.cat([cat, cat], dim = -1),
+            cat,
             self.cat_lin(h),
             self.num_lin(h)
         )
