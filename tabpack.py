@@ -1,5 +1,6 @@
 """PLE Embeddings and their TabPack integration."""
 
+import math
 import torch
 from tabpackage.nn import BufferPack, NumericalFeatureEmbeddingsPack, ParameterPack
 
@@ -81,8 +82,8 @@ class PiecewiseLinearEmbeddingsPack(NumericalFeatureEmbeddingsPack):
         self.linear_bias = ParameterPack(torch.zeros(pack_size, n_features, max_d_embedding))
 
         for k in range(pack_size):
-            self.linear_weight[k, ...].uniform_(-1 / torch.sqrt(d_embedding[k]), 1 / torch.sqrt(d_embedding[k]))
-            self.linear_bias[k, ...].uniform_(-1 / torch.sqrt(d_embedding[k]), 1 / torch.sqrt(d_embedding[k]))
+            self.linear_weight[k, ...].uniform_(-1 / math.sqrt(d_embedding[k]), 1 / math.sqrt(d_embedding[k]))
+            self.linear_bias[k, ...].uniform_(-1 / math.sqrt(d_embedding[k]), 1 / math.sqrt(d_embedding[k]))
 
         self.encoding_weight = ParameterPack(torch.zeros(pack_size, n_features, max_bins, max_d_embedding))
 
