@@ -10,11 +10,12 @@ def piecewise_linear_encoding(x, w, b, single_bin_mask):
 
     if embeds.shape[-1] == 1:
         return embeds
-    embeds[..., 0].clamp_max_(1)
-    embeds[..., 1:-1].clamp_(0, 1)
-    embeds[..., ~single_bin_mask, -1] = embeds[..., ~single_bin_mask, -1].clamp_min(0)
+    left = embeds[..., 0].clamp_max(1)
+    middle = embeds[..., 1:-1].clamp(0, 1)
+    right = embeds[..., -1]
+    right = torch.where(single_bin_mask.unsqueeze(-2), right, right.clamp_min(0))
 
-    return embeds
+    return torch.concat((left, middle, right.unsqueeze(-1)), dim = -1)
 
 
 def encoding_coefficients(bin_edges, max_bins):
