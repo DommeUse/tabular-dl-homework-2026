@@ -104,4 +104,10 @@ class PiecewiseLinearEmbeddingsPack(NumericalFeatureEmbeddingsPack):
 
     def forward(self, x, pack_idx=None):
         # Add the raw-value embedding and the encoding correction, then mask output channels.
-        raise NotImplementedError("TODO: forward")
+        if pack_idx is None:
+            pack_idx = torch.arange(self.pack_size)
+
+        linear_part = x[pack_idx].unsqueeze(-1) * self.linear_weight[pack_idx].unsqueeze(1) + self.linear_bias[pack_idx].unsqueeze(1)
+        encoding_part = piecewise_linear_encoding(x[pack_idx], self.w[pack_idx], self.b[pack_idx], self.single_bin_mask[pack_idx])
+        encoding_part = (encoding_part.unsqueeze(-2) @ self.encoding_weight.unsqueeze(1)).sqeeze(-2)
+        return (linear_part + encoding_part) * self.output_mask.unsqueeze(1).unsqueeze(2)
