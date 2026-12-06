@@ -6,13 +6,13 @@ from tabpackage.nn import BufferPack, NumericalFeatureEmbeddingsPack, ParameterP
 
 def piecewise_linear_encoding(x, w, b, single_bin_mask):
     """[..., B, F] -> [..., B, F, T]. Keep extrapolating tails (both for a single bin)."""
-    embeds = x.unsqueeze(-1) * w + b
+    embeds = x.unsqueeze(-1) * w.unsqueeze(-3) + b.unsqueeze(-3)
 
     if embeds.shape[-1] == 1:
         return embeds
-    embeds[..., 0] = embeds[..., 0].clamp_max(1)
+    embeds[..., 0].clamp_max_(1)
+    embeds[..., 1:-1].clamp_(0, 1)
     embeds[..., ~single_bin_mask, -1] = embeds[..., ~single_bin_mask, -1].clamp_min(0)
-    embeds[..., 1:-1] = torch.clamp(embeds[..., 1:-1], 0, 1)
 
     return embeds
 
